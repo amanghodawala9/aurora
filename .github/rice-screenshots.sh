@@ -3,7 +3,7 @@
 set -euo pipefail
 
 if [[ ${1:-} != session ]]; then
-  dnf -yq install dbus-daemon spectacle gdb mesa-dri-drivers
+  dnf -yq install dbus-daemon spectacle gdb mesa-dri-drivers ImageMagick xorg-x11-server-Xvfb
   useradd --create-home shots
   mkdir -p /run/user
   install -d -m 0700 -o shots /run/user/shots
@@ -24,7 +24,18 @@ wait_for() {
   tail -n 40 /shots/*.log >&2
   exit 1
 }
-shot() { timeout 40 spectacle --background --nonotify --fullscreen --output "/shots/$1.png"; }
+# KWin can only photograph itself with a graphics device. Without one, run it as a
+# window that fills a virtual X display and photograph that, which lacks blur.
+if compgen -G '/dev/dri/renderD*' > /dev/null; then
+  backend=(--virtual)
+  shot() { timeout 40 spectacle --background --nonotify --fullscreen --output "/shots/$1.png"; }
+else
+  Xvfb :7 -screen 0 1920x1080x24 &> /shots/xvfb.log &
+  sleep 2
+  backend=(--x11-display :7)
+  shot() { DISPLAY=:7 timeout 40 import -window root "/shots/$1.png"; }
+fi
+echo "KWin backend: ${backend[*]}"
 
 cd "${HOME}"
 export WAYLAND_DISPLAY=wayland-rice KDE_DEBUG=1
@@ -35,7 +46,7 @@ start_kwin() { # Try OpenGL without hardware first, then the software painter
   for mode in O2 Q; do
     # gdb only matters when KWin crashes: it then writes a backtrace to the log
     env -u WAYLAND_DISPLAY KWIN_COMPOSE="${mode}" DEBUGINFOD_URLS= gdb -batch -ex 'handle SIGPIPE nostop' \
-      -ex run -ex 'thread apply all bt 25' --args kwin_wayland --virtual --width 1920 --height 1080 \
+      -ex run -ex 'thread apply all bt 25' --args kwin_wayland "${backend[@]}" --width 1920 --height 1080 \
       --no-lockscreen --socket wayland-rice &> "/shots/kwin-${mode}.log" &
     sleep 15
     if [[ -S ${XDG_RUNTIME_DIR}/wayland-rice ]] && ! grep -q 'received signal' "/shots/kwin-${mode}.log"; then
