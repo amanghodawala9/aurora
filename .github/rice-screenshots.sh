@@ -28,26 +28,32 @@ shot() { timeout 40 spectacle --background --nonotify --fullscreen --output "/sh
 
 cd "${HOME}"
 export WAYLAND_DISPLAY=wayland-rice KDE_DEBUG=1
-start_kwin() { # Try hardware-less OpenGL first, then the software painter
+# Services started over D-Bus must not look for a display before there is one
+dbus-update-activation-environment QT_QPA_PLATFORM=offscreen
+start_kwin() { # Try OpenGL without hardware first, then the software painter
   local mode
   for mode in O2 Q; do
-    env -u WAYLAND_DISPLAY KWIN_COMPOSE="${mode}" kwin_wayland --virtual --width 1920 --height 1080 \
+    # gdb only matters when KWin crashes: it then writes a backtrace to the log
+    env -u WAYLAND_DISPLAY KWIN_COMPOSE="${mode}" DEBUGINFOD_URLS= gdb -batch -ex 'handle SIGPIPE nostop' \
+      -ex run -ex 'thread apply all bt 25' --args kwin_wayland --virtual --width 1920 --height 1080 \
       --no-lockscreen --socket wayland-rice &> "/shots/kwin-${mode}.log" &
-    sleep 6
-    if kill -0 $! 2> /dev/null && [[ -S ${XDG_RUNTIME_DIR}/wayland-rice ]]; then
+    sleep 15
+    if [[ -S ${XDG_RUNTIME_DIR}/wayland-rice ]] && ! grep -q 'received signal' "/shots/kwin-${mode}.log"; then
       echo "KWin runs with KWIN_COMPOSE=${mode}"
       return
     fi
+    kill $! 2> /dev/null || true
     rm -f "${XDG_RUNTIME_DIR}"/wayland-rice*
   done
-  env -u WAYLAND_DISPLAY KWIN_COMPOSE=Q timeout 60 gdb -batch -ex run -ex bt --args kwin_wayland --virtual \
-    --no-lockscreen --socket wayland-gdb 2>&1 | tail -n 60
   exit 1
 }
 start_kwin
 export QT_QPA_PLATFORM=wayland
+dbus-update-activation-environment WAYLAND_DISPLAY QT_QPA_PLATFORM
+/usr/libexec/kactivitymanagerd &> /shots/activities.log &
+sleep 2
 kded6 &> /shots/kded.log &
-plasmashell --no-respawn &> /shots/plasmashell.log &
+plasmashell --replace --no-respawn &> /shots/plasmashell.log &
 wait_for qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'print(panels().length)'
 sleep 12
 shot 00-first-login
