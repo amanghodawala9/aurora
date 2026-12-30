@@ -10,7 +10,7 @@ mkdir -p "${HOME}" /var/tmp
 
 dnf -y --setopt=install_weak_deps=False install \
   jetbrains-mono-fonts \
-  papirus-icon-theme \
+  papirus-icon-theme{,-dark,-light} \
   rsms-inter-fonts
 dnf clean all
 
