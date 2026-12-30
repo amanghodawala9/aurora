@@ -48,6 +48,30 @@
       "dim": "#232a2e", "bg": "#2d353b", "surface": "#3d484d", "border": "#4f585e", "muted": "#9da9a0", "fg": "#d3c6aa",
       "accent": "#a7c080", "accent2": "#83c092",
       "red": "#e67e80", "orange": "#e69875", "yellow": "#dbbc7f", "green": "#a7c080", "cyan": "#83c092", "blue": "#7fbbb3", "magenta": "#d699b6"
+    },
+    {
+      "slug": "kanagawa", "name": "Kanagawa", "variant": "dark", "folders": "blue", "seed": 113, "scene": "moon",
+      "dim": "#16161d", "bg": "#1f1f28", "surface": "#2a2a37", "border": "#54546d", "muted": "#a09d8f", "fg": "#dcd7ba",
+      "accent": "#7e9cd8", "accent2": "#e46876",
+      "red": "#e46876", "orange": "#ffa066", "yellow": "#e6c384", "green": "#98bb6c", "cyan": "#7aa89f", "blue": "#7e9cd8", "magenta": "#957fb8"
+    },
+    {
+      "slug": "synthwave", "name": "Synthwave '84", "variant": "dark", "folders": "magenta", "seed": 1984, "scene": "retro",
+      "dim": "#1b1829", "bg": "#262335", "surface": "#34294f", "border": "#495495", "muted": "#a599c9", "fg": "#f4eefd",
+      "accent": "#ff7edb", "accent2": "#fede5d",
+      "red": "#fe4450", "orange": "#f97e72", "yellow": "#fede5d", "green": "#72f1b8", "cyan": "#36f9f6", "blue": "#6d9bf5", "magenta": "#ff7edb"
+    },
+    {
+      "slug": "rose-pine-dawn", "name": "Rosé Pine Dawn", "variant": "light", "folders": "pink", "seed": 131, "scene": "moon",
+      "dim": "#f2e9e1", "bg": "#faf4ed", "surface": "#eee4db", "border": "#cecacd", "muted": "#797593", "fg": "#575279",
+      "accent": "#286983", "accent2": "#d7827e",
+      "red": "#b4637a", "orange": "#d7827e", "yellow": "#ea9d34", "green": "#286983", "cyan": "#56949f", "blue": "#56949f", "magenta": "#907aa9"
+    },
+    {
+      "slug": "oxocarbon", "name": "Oxocarbon", "variant": "dark", "folders": "grey", "seed": 151, "scene": "aurora",
+      "dim": "#0f0f0f", "bg": "#161616", "surface": "#262626", "border": "#525252", "muted": "#a2a9b0", "fg": "#f2f4f8",
+      "accent": "#78a9ff", "accent2": "#be95ff",
+      "red": "#ee5396", "orange": "#ff832b", "yellow": "#fddc69", "green": "#42be65", "cyan": "#3ddbd9", "blue": "#78a9ff", "magenta": "#be95ff"
     }
   ]
 }

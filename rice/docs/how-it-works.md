@@ -37,6 +37,7 @@ merges from upstream should rarely conflict.
 | `rice/install.sh` | Runs in the image build: packages, icon themes, defaults, image identity, signature policy |
 | `rice/test.sh` | Runs in the image build: checks that files, fonts, icons, policy and auto-updates are in place |
 | `rice/test-switch.sh` | Applies every theme inside the built image, without a display |
+| `rice/screenshots.sh` | Photographs a virtual Plasma session in the built image |
 | `rice/files/` | Copied into the image: the `rice` command, panel layouts, shortcut, `ujust` recipe |
 | `rice/cosign.pub` | Public half of the signing key |
 | `.github/workflows/rice-build.yml` | Builds, tests, signs and publishes |
@@ -65,6 +66,20 @@ The themes use Plasma's own Breeze style and window decorations. Third-party KWi
 plugins and widget styles were avoided because they can break when Plasma updates,
 which would be a bad fit for unattended updates.
 
+### Bundled widgets
+
+Two Plasma widgets by Luis Bocanegra (GPL-3.0) are downloaded during the build, pinned
+by checksum in the `Containerfile`:
+
+- **Panel Colorizer** draws the pills in the `islands` layout. Its settings are in
+  `files/usr/share/aurora-rice/layouts/islands.js` and use the active theme's colours.
+- **Plasma Audio Visualizer** shows sound as bars, using `cava`. It needs a Qt module
+  matching the image's exact Qt version. If Fedora no longer offers that version, the
+  build leaves the widget out and continues.
+
+Both are QML and scripts without compiled parts. They do not update themselves: to
+update one, change its URL and checksum in the `Containerfile`.
+
 ### Palette fields
 
 | Field | Meaning |
@@ -73,7 +88,7 @@ which would be a bad fit for unattended updates.
 | `slug`, `name` | Name used in commands, name shown in the interface |
 | `variant` | `dark` or `light` |
 | `folders` | A Papirus folder colour, such as `violet`, `nordic` or `green` |
-| `scene`, `seed` | Wallpaper: `aurora` or `moon`, and a number that shapes the terrain |
+| `scene`, `seed` | Wallpaper: `aurora`, `moon` or `retro`, and a number that shapes the terrain |
 | `dim`, `bg`, `surface`, `border` | Backgrounds: window, content, buttons, outlines |
 | `fg`, `muted` | Text and secondary text |
 | `accent`, `accent2` | Highlight colour, second wallpaper colour |
@@ -101,7 +116,8 @@ Image defaults apply only where a user has no setting of their own.
 2. On scheduled runs, stop if neither that digest nor `rice/` changed. The published
    image stores both in the label `io.github.aurora-rice.inputs`.
 3. Build the image, which runs `test.sh`.
-4. Run `test-switch.sh` in the built image.
+4. Run `test-switch.sh` in the built image, then take screenshots. These are attached to
+   the run as an artifact for two weeks. A screenshot failure does not stop publishing.
 5. Push under a versioned tag, `<aurora version>-<run number>`, then sign and verify it.
 6. Point `:stable` at it.
 

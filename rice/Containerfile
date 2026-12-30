@@ -2,7 +2,15 @@
 ARG BASE_IMAGE="ghcr.io/ublue-os/aurora-dx:stable"
 
 FROM quay.io/fedora/fedora:45 AS themes
-RUN dnf -y --setopt=install_weak_deps=False install python3-numpy python3-pillow
+RUN dnf -y --setopt=install_weak_deps=False install python3-numpy python3-pillow unzip
+# Plasma widgets, plain QML without compiled parts. To update, change URL and checksum.
+ADD --checksum=sha256:52b2894b4828a6b3fdc24f41902af9f34abef4e7638b1f22809bf4fcd5949231 \
+    https://github.com/luisbocanegra/plasma-panel-colorizer/releases/download/v8.3.0/plasmoid-panel-colorizer-v8.3.0.plasmoid /src/colorizer.zip
+ADD --checksum=sha256:2dbd6a38aa7c15e90ad15d1a1f4ae8f80543506ba4e28d37a8b346df9225dde7 \
+    https://github.com/luisbocanegra/kurve/releases/download/v3.6.1/plasma-audio-visualizer-v3.6.1.plasmoid /src/visualizer.zip
+RUN mkdir -p /out/usr/share/plasma/plasmoids && \
+    unzip -q /src/colorizer.zip -x 'translate/*' -d /out/usr/share/plasma/plasmoids/luisbocanegra.panel.colorizer && \
+    unzip -q /src/visualizer.zip -x 'translate/*' -d /out/usr/share/plasma/plasmoids/luisbocanegra.audio.visualizer
 COPY rice/generate.py rice/palettes.json /src/
 COPY rice/files/usr/share/aurora-rice /src/files/usr/share/aurora-rice
 RUN python3 /src/generate.py /out

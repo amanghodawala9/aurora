@@ -12,6 +12,16 @@ dnf -y --setopt=install_weak_deps=False install \
   jetbrains-mono-fonts \
   papirus-icon-theme{,-dark,-light} \
   rsms-inter-fonts
+
+# The audio visualizer needs a Qt module of exactly the image's Qt version. When
+# Fedora has already moved on, ship without the widget instead of upgrading Qt.
+qt_version="$(rpm -q --qf '%{VERSION}' qt6-qtbase)"
+if ! dnf -y --setopt=install_weak_deps=False install \
+  "qt6-qtwebsockets-${qt_version}" cava python3-websockets; then
+  echo "WARNING: building without the audio visualizer"
+  rm -rf /usr/share/plasma/plasmoids/luisbocanegra.audio.visualizer
+fi
+[[ $(rpm -q --qf '%{VERSION}' qt6-qtbase) == "${qt_version}" ]]
 dnf clean all
 
 # dnf replaced the rpmdb, restore the hardlink upstream's clean-stage.sh sets up

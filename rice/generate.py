@@ -199,6 +199,45 @@ def smooth_noise(rng, length, octaves, roughness=0.5):
     return total / norm
 
 
+def finish(pixels, rng):
+    """Add dither, which hides banding, and convert to an image."""
+    pixels = pixels + rng.normal(0, 0.9, (*pixels.shape[:2], 1)).astype(np.float32)
+    return Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
+
+
+def retro_ground(p, sky, colour, xx, yy, aspect, height, rng):
+    """Striped sun over a neon perspective grid."""
+    horizon, radius, cy = 0.62, 0.27, 0.45
+    distance = np.sqrt(((xx - 0.5) * aspect) ** 2 + (yy - cy) ** 2)
+    glow = np.exp(-np.clip(distance - radius, 0, None) / 0.12)[..., None] * 0.45
+    sky += (colour["accent"] - sky) * glow
+    depth = np.clip((yy - (cy - radius)) / (2 * radius), 0, 1)
+    stripes = np.where(depth > 0.42, (depth * 13) % 1 > (depth - 0.42) * 1.05, True)
+    disc = (np.clip((radius - distance) * height / 1.5, 0, 1) * stripes)[..., None]
+    shade = np.clip(depth * 1.35, 0, 1)[..., None]
+    sky += (colour["accent2"] * (1 - shade) + colour["accent"] * shade - sky) * disc
+
+    below = np.clip((yy - horizon) * height, 0, 1)[..., None]
+    sky += (colour["dim"] * 0.8 - sky) * below
+    near = np.clip((yy - horizon) / (1 - horizon), 1e-3, 1)
+    # Lines are kept a constant pixel width by dividing by the local cell size
+    row = 0.9 / near
+    column = (xx - 0.5) * aspect * 5.5 / near
+    row_step = 0.9 / near**2 / (height * (1 - horizon))
+    column_step = 5.5 / near / height
+    lines = np.zeros_like(sky[..., 0])
+    for value, step in ((row, row_step), (column, column_step)):
+        offset = np.abs(value - np.round(value)) / step
+        thickness = height / 1080 * 1.1
+        fade = np.clip(0.45 / step / 6, 0, 1)
+        lines = np.maximum(lines, (np.exp(-((offset / thickness) ** 2)) + 0.35 * np.exp(-offset / (thickness * 5))) * fade)
+    lines = np.clip(lines, 0, 1)[..., None] * below * np.clip(near * 3, 0.25, 0.9)[..., None]
+    sky += (colour["accent"] - sky) * lines
+    edge = np.exp(-np.abs(yy - horizon) / 0.004)[..., None]
+    sky += (colour["cyan"] - sky) * edge * 0.8
+    return finish(sky, rng)
+
+
 def wallpaper(p, width, height):
     rng = np.random.default_rng(p["seed"])
     light = p["variant"] == "light"
@@ -230,7 +269,7 @@ def wallpaper(p, width, height):
             curtain = np.where(distance > 0, np.exp(-distance / 0.15), np.exp(distance / 0.018))
             strength = (curtain * rays * envelope * (0.62 - index * 0.12))[..., None]
             sky += (colour[key] - sky) * np.clip(strength, 0, 1)
-    else:
+    elif p["scene"] == "moon":
         cx, cy, r = 0.68, 0.36, 0.105
         distance = np.sqrt(((xx - cx) * aspect) ** 2 + (yy - cy) ** 2)
         glow = np.exp(-np.clip(distance - r, 0, None) / 0.17)[..., None] * (0.35 if light else 0.42)
@@ -238,6 +277,9 @@ def wallpaper(p, width, height):
         disc = np.clip((r - distance) * height / 1.5, 0, 1)[..., None]
         shade = np.clip((yy - (cy - r)) / (2 * r), 0, 1)[..., None]
         sky += (colour["accent2"] * (1 - shade) + colour["accent"] * shade - sky) * disc
+
+    if p["scene"] == "retro":
+        return retro_ground(p, sky, colour, xx, yy, aspect, height, rng)
 
     layers = 6
     far = horizon * 0.72 + colour["accent"] * 0.28
@@ -254,8 +296,7 @@ def wallpaper(p, width, height):
         mask = np.clip(rows - edge, 0, 1)[..., None]
         sky += (layer - sky) * mask
 
-    sky += rng.normal(0, 0.9, (height, width, 1)).astype(np.float32)  # dither, hides banding
-    return Image.fromarray(np.clip(sky, 0, 255).astype(np.uint8))
+    return finish(sky, rng)
 
 
 def preview(p, picture):

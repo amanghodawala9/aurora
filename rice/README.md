@@ -1,6 +1,6 @@
 # aurora-rice
 
-Aurora DX with eight switchable themes, rebuilt automatically on top of the
+Aurora DX with twelve switchable themes, rebuilt automatically on top of the
 signed `ghcr.io/ublue-os/aurora-dx:stable` image.
 
 ![Theme previews](previews.jpg)
@@ -30,7 +30,9 @@ systemctl reboot
 | `rice nord` | Switch to a theme |
 | `rice next`, `rice random` | Cycle, also on Meta+Shift+T |
 | `rice list` | Show all themes |
-| `rice layout dock`, `rice layout classic` | Replace the panels: top bar with dock, or Aurora's default |
+| `rice layout islands` | Replace the panels: pill-shaped widgets on a clear top bar, plus a dock |
+| `rice layout dock` | Solid top bar plus a dock, the default for new users |
+| `rice layout classic` | Aurora's own single panel |
 
 `ujust rice` works too, and the themes are listed in System Settings > Global Theme.
 A theme sets colours, icons, cursor, wallpaper, lock screen and the Konsole profile.

@@ -29,6 +29,8 @@ for family in "Inter" "JetBrains Mono"; do
   [[ -n $(fc-list "${family}") ]] || fail "font family ${family} is missing"
 done
 
+[[ -s /usr/share/plasma/plasmoids/luisbocanegra.panel.colorizer/metadata.json ]] || fail "Panel Colorizer is missing"
+
 desktop-file-validate /usr/share/applications/io.github.aurora_rice.next.desktop
 for icons in Papirus-Dark Papirus-Light; do
   [[ -d /usr/share/icons/${icons} ]] || fail "missing ${icons}"

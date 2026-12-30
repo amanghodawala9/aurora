@@ -14,7 +14,7 @@ Usage: rice [COMMAND]
   set THEME | THEME      switch to a theme, e.g. rice nord
   next | random          switch to the next or a random theme
   current                print the active theme
-  layout dock|classic    replace your panels with a preset layout
+  layout NAME [--yes]    replace your panels: islands, dock or classic
 USAGE
 }
 
@@ -75,9 +75,11 @@ random() {
 
 layout() {
   local script="${DATA}/layouts/${1:-}.js" answer
-  [[ -n ${1:-} && -f ${script} ]] || die "choose a layout: dock or classic"
-  read -r -p "This removes your current panels and their widgets. Continue? [y/N] " answer
-  [[ ${answer} == [yY]* ]] || exit 0
+  [[ -n ${1:-} && -f ${script} ]] || die "choose a layout: islands, dock or classic"
+  if [[ ${2:-} != --yes ]]; then
+    read -r -p "This removes your current panels and their widgets. Continue? [y/N] " answer
+    [[ ${answer} == [yY]* ]] || exit 0
+  fi
   qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(< "${script}")"
 }
 
@@ -92,7 +94,7 @@ case "${1:-menu}" in
   set) apply "${2:?usage: rice set THEME}" ;;
   next) apply "$(next)" ;;
   random) apply "$(random)" ;;
-  layout) layout "${2:-}" ;;
+  layout) layout "${2:-}" "${3:-}" ;;
   -h | --help | help) usage ;;
   *) apply "$1" ;;
 esac
