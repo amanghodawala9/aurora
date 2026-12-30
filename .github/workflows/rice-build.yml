@@ -101,28 +101,12 @@ jobs:
             --label io.github.aurora-rice.inputs="${INPUTS}" \
             --tag "localhost/${IMAGE_NAME}" .
 
-      # dbus-daemon and spectacle are only added to these throwaway containers
+      # dbus-daemon is only added to this throwaway container
       - name: Test switching themes
         if: steps.base.outputs.build == 'true'
         run: |
           podman run --rm -v "${PWD}/rice/test-switch.sh:/test-switch.sh:ro" "localhost/${IMAGE_NAME}" \
             bash -c 'dnf -yq install dbus-daemon && dbus-run-session -- bash /test-switch.sh'
-
-      - name: Take desktop screenshots
-        if: steps.base.outputs.build == 'true'
-        continue-on-error: true
-        timeout-minutes: 8
-        run: |
-          mkdir -m 0777 screenshots
-          podman run --rm --cap-add=SYS_NICE -v "${PWD}/rice/screenshots.sh:/screenshots.sh:ro" \
-            -v "${PWD}/screenshots:/shots" "localhost/${IMAGE_NAME}" bash /screenshots.sh
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always() && steps.base.outputs.build == 'true'
-        with:
-          name: screenshots
-          path: screenshots/
-          retention-days: 14
 
       # The :stable tag only moves once the image is signed and the signature checks out
       - name: Publish and sign

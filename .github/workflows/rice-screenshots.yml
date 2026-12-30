@@ -1,0 +1,37 @@
+name: Rice Screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/rice-screenshots.sh"
+      - ".github/workflows/rice-screenshots.yml"
+
+permissions: {}
+
+concurrency:
+  group: rice-screenshots
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    name: Photograph every theme and layout
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Take screenshots
+        run: |
+          mkdir -m 0777 screenshots
+          podman run --rm --cap-add=SYS_NICE -v "${PWD}/.github/rice-screenshots.sh:/screenshots.sh:ro" \
+            -v "${PWD}/screenshots:/shots" "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/aurora-rice:stable" bash /screenshots.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots/
+          retention-days: 14

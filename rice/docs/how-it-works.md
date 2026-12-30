@@ -37,11 +37,11 @@ merges from upstream should rarely conflict.
 | `rice/install.sh` | Runs in the image build: packages, icon themes, defaults, image identity, signature policy |
 | `rice/test.sh` | Runs in the image build: checks that files, fonts, icons, policy and auto-updates are in place |
 | `rice/test-switch.sh` | Applies every theme inside the built image, without a display |
-| `rice/screenshots.sh` | Photographs a virtual Plasma session in the built image |
 | `rice/files/` | Copied into the image: the `rice` command, panel layouts, shortcut, `ujust` recipe |
 | `rice/cosign.pub` | Public half of the signing key |
 | `.github/workflows/rice-build.yml` | Builds, tests, signs and publishes |
 | `.github/workflows/rice-sync.yml` | Merges upstream |
+| `.github/workflows/rice-screenshots.yml` | Photographs the published image in a virtual Plasma session, run by hand |
 
 Set up on GitHub, outside the source:
 
@@ -116,8 +116,7 @@ Image defaults apply only where a user has no setting of their own.
 2. On scheduled runs, stop if neither that digest nor `rice/` changed. The published
    image stores both in the label `io.github.aurora-rice.inputs`.
 3. Build the image, which runs `test.sh`.
-4. Run `test-switch.sh` in the built image, then take screenshots. These are attached to
-   the run as an artifact for two weeks. A screenshot failure does not stop publishing.
+4. Run `test-switch.sh` in the built image.
 5. Push under a versioned tag, `<aurora version>-<run number>`, then sign and verify it.
 6. Point `:stable` at it.
 

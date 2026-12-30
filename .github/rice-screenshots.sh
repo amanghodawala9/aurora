@@ -3,7 +3,7 @@
 set -euo pipefail
 
 if [[ ${1:-} != session ]]; then
-  dnf -yq install dbus-daemon spectacle
+  dnf -yq install dbus-daemon spectacle gdb mesa-dri-drivers
   useradd --create-home shots
   mkdir -p /run/user
   install -d -m 0700 -o shots /run/user/shots
@@ -27,9 +27,25 @@ wait_for() {
 shot() { timeout 40 spectacle --background --nonotify --fullscreen --output "/shots/$1.png"; }
 
 cd "${HOME}"
-kwin_wayland --virtual --width 1920 --height 1080 --no-lockscreen --socket wayland-rice &> /shots/kwin.log &
-export WAYLAND_DISPLAY=wayland-rice QT_QPA_PLATFORM=wayland
-wait_for test -S "${XDG_RUNTIME_DIR}/wayland-rice"
+export WAYLAND_DISPLAY=wayland-rice KDE_DEBUG=1
+start_kwin() { # Try hardware-less OpenGL first, then the software painter
+  local mode
+  for mode in O2 Q; do
+    env -u WAYLAND_DISPLAY KWIN_COMPOSE="${mode}" kwin_wayland --virtual --width 1920 --height 1080 \
+      --no-lockscreen --socket wayland-rice &> "/shots/kwin-${mode}.log" &
+    sleep 6
+    if kill -0 $! 2> /dev/null && [[ -S ${XDG_RUNTIME_DIR}/wayland-rice ]]; then
+      echo "KWin runs with KWIN_COMPOSE=${mode}"
+      return
+    fi
+    rm -f "${XDG_RUNTIME_DIR}"/wayland-rice*
+  done
+  env -u WAYLAND_DISPLAY KWIN_COMPOSE=Q timeout 60 gdb -batch -ex run -ex bt --args kwin_wayland --virtual \
+    --no-lockscreen --socket wayland-gdb 2>&1 | tail -n 60
+  exit 1
+}
+start_kwin
+export QT_QPA_PLATFORM=wayland
 kded6 &> /shots/kded.log &
 plasmashell --no-respawn &> /shots/plasmashell.log &
 wait_for qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'print(panels().length)'
