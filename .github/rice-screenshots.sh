@@ -41,7 +41,11 @@ cd "${HOME}"
 export WAYLAND_DISPLAY=wayland-rice KDE_DEBUG=1
 # A real login writes the default theme's settings to kdedefaults before starting
 # KWin. KWin itself cannot start this way here, so only keep those settings.
-timeout 20 startplasma-wayland &> /shots/startplasma.log || true
+# It gets its own D-Bus session, and leftovers would disturb the session below.
+timeout 20 dbus-run-session -- startplasma-wayland &> /shots/startplasma.log || true
+pkill -f 'kwin_wayland|startplasma|plasmashell|kded6|ksplashqml|kactivitymanagerd|xdg-desktop-portal' || true
+sleep 2
+rm -f "${XDG_RUNTIME_DIR}"/wayland-*
 echo "--- kdedefaults"
 head -n 50 "${HOME}"/.config/kdedefaults/* || true
 export XDG_CONFIG_DIRS="${HOME}/.config/kdedefaults:${XDG_CONFIG_DIRS}"
