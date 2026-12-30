@@ -56,6 +56,7 @@ make_icons() {
     echo "Name=${theme}"
     echo "Comment=Papirus with ${colour} folders"
     echo "Inherits=${inherits},breeze,hicolor"
+    echo "FollowsColorScheme=true" # or symbolic icons stay black on dark panels
     echo "Directories=$(printf '%s/places,' "${sizes[@]}" | sed -E 's#([0-9]+)/#\1x\1/#g; s/,$//')"
     for size in "${sizes[@]}"; do
       printf '\n[%sx%s/places]\nContext=Places\nSize=%s\n' "${size}" "${size}" "${size}"

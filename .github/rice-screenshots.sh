@@ -90,6 +90,11 @@ while read -r slug _; do
   sleep 4
   shot "islands-${slug}"
 done < /usr/share/aurora-rice/themes.tsv
+rice set catppuccin-latte
+konsole &> /dev/null &
+sleep 6
+shot new-terminal-light
+rice set nord
 for name in dock classic; do
   rice layout "${name}" --yes
   sleep 6

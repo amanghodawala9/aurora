@@ -21,6 +21,7 @@ while IFS=$'\t' read -r slug _name _variant package scheme _folders wallpaper; d
     "/usr/share/icons/${scheme}-Icons/48x48/places/folder.svg"; do
     [[ -s ${file} ]] || fail "${slug}: missing ${file}"
   done
+  grep -qx "FollowsColorScheme=true" "/usr/share/icons/${scheme}-Icons/index.theme" || fail "${slug}: icons not recoloured"
   broken="$(find "/usr/share/icons/${scheme}-Icons" -xtype l | head -n 3)"
   [[ -z ${broken} ]] || fail "${slug}: broken icon links: ${broken}"
 done < "${THEMES}"
