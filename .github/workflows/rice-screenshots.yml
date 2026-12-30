@@ -26,7 +26,9 @@ jobs:
           persist-credentials: false
       - name: Take screenshots
         run: |
-          sudo aa-teardown || true # Ubuntu's profile for plasmashell also applies inside containers
+          # Ubuntu confines plasmashell even inside containers. Disposable runner, so turn that off.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo aa-teardown
           mkdir -m 0777 screenshots
           podman run --rm --cap-add=SYS_NICE -v "${PWD}/.github/rice-screenshots.sh:/screenshots.sh:ro" \
             -v "${PWD}/screenshots:/shots" "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/aurora-rice:stable" bash /screenshots.sh
