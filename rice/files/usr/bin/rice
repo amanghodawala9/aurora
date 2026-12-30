@@ -39,6 +39,16 @@ list() {
   done < "${THEMES}"
 }
 
+# Recolour the Konsole windows that are already open
+recolour_konsole() {
+  local service session
+  for service in $(qdbus-qt6 2> /dev/null | grep -oE 'org\.kde\.konsole-[0-9]+' || true); do
+    for session in $(qdbus-qt6 "${service}" 2> /dev/null | grep -xE '/Sessions/[0-9]+' || true); do
+      qdbus-qt6 "${service}" "${session}" org.kde.konsole.Session.setProfile "$1" > /dev/null 2>&1 || true
+    done
+  done
+}
+
 apply() {
   local row slug name _variant package scheme _folders wallpaper
   row="$(awk -F'\t' -v slug="$1" '$1 == slug' "${THEMES}")"
@@ -50,11 +60,12 @@ apply() {
   kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "${scheme}.profile"
   kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image \
     --group General --key Image "file://${wallpaper}"
+  recolour_konsole "${name}"
   # Needs a running desktop, so it goes last
   plasma-apply-wallpaperimage "${wallpaper}"
 
   notify-send --app-name=Rice --icon=preferences-desktop-theme-global "Theme: ${name}" 2> /dev/null || true
-  echo "Switched to ${name} (${slug}). New Konsole windows use the matching colours."
+  echo "Switched to ${name} (${slug})"
 }
 
 next() {

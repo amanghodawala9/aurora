@@ -14,7 +14,9 @@ launcher.writeConfig("icon", "distributor-logo-symbolic");
 bar.addWidget("org.kde.plasma.pager");
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");
-bar.addWidget("org.kde.plasma.digitalclock");
+const clock = bar.addWidget("org.kde.plasma.digitalclock");
+clock.currentConfigGroup = ["Appearance"];
+clock.writeConfig("dateDisplayFormat", 1); // date beside the time
 bar.addWidget("org.kde.plasma.panelspacer");
 // Left out of images where its Qt module was not available
 if (knownWidgetTypes.indexOf("luisbocanegra.audio.visualizer") !== -1) {
@@ -38,7 +40,7 @@ colorizer.writeConfig("globalSettings", JSON.stringify({
             enabled: true,
             blurBehind: true,
             // Follows the active colour scheme
-            backgroundColor: { enabled: true, sourceType: 1, systemColor: "backgroundColor", systemColorSet: "Window", alpha: 0.85 },
+            backgroundColor: { enabled: true, sourceType: 1, systemColor: "backgroundColor", systemColorSet: "Button", alpha: 0.9 },
             radius: { enabled: true, corner: { topLeft: 14, topRight: 14, bottomRight: 14, bottomLeft: 14 } },
             margin: { enabled: true, side: { top: 4, bottom: 2, left: 6, right: 6 } },
             spacing: 6

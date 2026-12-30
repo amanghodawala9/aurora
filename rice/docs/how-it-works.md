@@ -97,10 +97,9 @@ update one, change its URL and checksum in the `Containerfile`.
 ### What switching does
 
 `rice <theme>` applies the global theme with `plasma-apply-lookandfeel`, sets the
-Konsole profile and lock screen, and changes the wallpaper. Limits:
+Konsole profile (open windows included) and lock screen, and changes the wallpaper. Limits:
 
 - Panels change only with `rice layout`, which deletes the current panels after asking.
-- Konsole windows that are already open keep their colours.
 - The login screen always uses the default theme's wallpaper.
 - Many GTK and Flatpak apps follow only light or dark, not the full palette.
 

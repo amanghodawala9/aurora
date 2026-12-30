@@ -13,7 +13,9 @@ launcher.currentConfigGroup = ["General"];
 launcher.writeConfig("icon", "distributor-logo-symbolic");
 bar.addWidget("org.kde.plasma.appmenu");
 bar.addWidget("org.kde.plasma.panelspacer");
-bar.addWidget("org.kde.plasma.digitalclock");
+const clock = bar.addWidget("org.kde.plasma.digitalclock");
+clock.currentConfigGroup = ["Appearance"];
+clock.writeConfig("dateDisplayFormat", 1); // date beside the time
 bar.addWidget("org.kde.plasma.panelspacer");
 bar.addWidget("org.kde.plasma.systemtray");
 

@@ -7,7 +7,7 @@ if [[ ${1:-} != session ]]; then
   useradd --create-home shots
   mkdir -p /run/user
   install -d -m 0700 -o shots /run/user/shots
-  runuser -u shots -- env HOME=/home/shots XDG_RUNTIME_DIR=/run/user/shots \
+  runuser -u shots -- env HOME=/home/shots SHELL=/bin/bash XDG_RUNTIME_DIR=/run/user/shots \
     XDG_CONFIG_DIRS=/usr/share/kde-settings/kde-profile/default/xdg:/etc/xdg \
     XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 XDG_SESSION_TYPE=wayland \
     LIBGL_ALWAYS_SOFTWARE=1 LANG=C.UTF-8 KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1 \
@@ -39,6 +39,14 @@ echo "KWin backend: ${backend[*]}"
 
 cd "${HOME}"
 export WAYLAND_DISPLAY=wayland-rice KDE_DEBUG=1
+# A real login writes the default theme's settings to kdedefaults before starting
+# KWin. KWin itself cannot start this way here, so only keep those settings.
+timeout 20 startplasma-wayland &> /shots/startplasma.log || true
+echo "--- kdedefaults"
+head -n 50 "${HOME}"/.config/kdedefaults/* || true
+export XDG_CONFIG_DIRS="${HOME}/.config/kdedefaults:${XDG_CONFIG_DIRS}"
+dbus-update-activation-environment XDG_CONFIG_DIRS
+
 # Services started over D-Bus must not look for a display before there is one
 dbus-update-activation-environment QT_QPA_PLATFORM=offscreen
 start_kwin() { # Try OpenGL without hardware first, then the software painter

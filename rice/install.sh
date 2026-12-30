@@ -87,12 +87,15 @@ config() { # FILE KEY VALUE GROUP...
 }
 
 config "${XDG}/kdeglobals" LookAndFeelPackage "${package}" KDE
-config "${XDG}/kdeglobals" font "Inter,10,-1,5,400,0,0,0,0,0" General
-config "${XDG}/kdeglobals" menuFont "Inter,10,-1,5,400,0,0,0,0,0" General
-config "${XDG}/kdeglobals" desktopFont "Inter,10,-1,5,400,0,0,0,0,0" General
-config "${XDG}/kdeglobals" toolBarFont "Inter,9,-1,5,400,0,0,0,0,0" General
-config "${XDG}/kdeglobals" smallestReadableFont "Inter,8,-1,5,400,0,0,0,0,0" General
-config "${XDG}/kdeglobals" fixed "JetBrains Mono,10,-1,5,400,0,0,0,0,0" General
+config "${XDG}/kdeglobals" ColorScheme "${scheme}" General
+config "${XDG}/kdeglobals" Theme "${scheme}-Icons" Icons
+# In this short font format, weight 50 is regular
+config "${XDG}/kdeglobals" font "Inter,10,-1,5,50,0,0,0,0,0" General
+config "${XDG}/kdeglobals" menuFont "Inter,10,-1,5,50,0,0,0,0,0" General
+config "${XDG}/kdeglobals" desktopFont "Inter,10,-1,5,50,0,0,0,0,0" General
+config "${XDG}/kdeglobals" toolBarFont "Inter,9,-1,5,50,0,0,0,0,0" General
+config "${XDG}/kdeglobals" smallestReadableFont "Inter,8,-1,5,50,0,0,0,0,0" General
+config "${XDG}/kdeglobals" fixed "JetBrains Mono,10,-1,5,50,0,0,0,0,0" General
 config "${XDG}/konsolerc" DefaultProfile "${scheme}.profile" "Desktop Entry"
 config "${XDG}/kwinrc" BlurStrength 10 Effect-blur
 config "${XDG}/kwinrc" magiclampEnabled true Plugins
