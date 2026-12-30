@@ -5,6 +5,8 @@ signed `ghcr.io/ublue-os/aurora-dx:stable` image.
 
 ![Theme previews](previews.jpg)
 
+For how it all works and how to maintain it, see [How aurora-rice works](docs/how-it-works.md).
+
 ## Install
 
 The first rebase is unverified, because the running system does not know this
