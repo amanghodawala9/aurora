@@ -37,6 +37,7 @@ merges from upstream should rarely conflict.
 | `rice/install.sh` | Runs in the image build: packages, icon themes, defaults, image identity, signature policy |
 | `rice/test.sh` | Runs in the image build: checks that files, fonts, icons, policy and auto-updates are in place |
 | `rice/test-switch.sh` | Applies every theme inside the built image, without a display |
+| `rice/motd-light.sh` | Makes the terminal welcome banner readable in light themes |
 | `rice/files/` | Copied into the image: the `rice` command, panel layouts, shortcut, `ujust` recipe |
 | `rice/cosign.pub` | Public half of the signing key |
 | `.github/workflows/rice-build.yml` | Builds, tests, signs and publishes |
@@ -171,6 +172,9 @@ To replace a lost or leaked key:
 | Change default fonts or effects | Edit the `config` lines in `install.sh` |
 
 ## Troubleshooting
+
+**The screenshot run failed.** KWin sometimes crashes on the runner's virtual graphics
+device while taking a picture. This says nothing about the image: run it again.
 
 **The build failed.** Open the run's log. `FAIL:` lines come from the tests. A `dnf`
 error usually means that Fedora renamed or split a package, as happened with Papirus:

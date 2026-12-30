@@ -110,6 +110,9 @@ chmod 0644 "${XDG}"/* /usr/lib/plasmalogin/defaults.conf
 
 ln -sf /usr/share/applications/io.github.aurora_rice.next.desktop /usr/share/kglobalaccel/
 
+# The welcome banner sources this file
+cat /ctx/motd-light.sh >> /usr/share/ublue-os/motd/env.sh
+
 # --- Image identity ---
 INFO="/usr/share/ublue-os/image-info.json"
 jq --arg name "${IMAGE_NAME}" --arg vendor "${IMAGE_VENDOR}" --arg tag "${IMAGE_TAG:?}" \

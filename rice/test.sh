@@ -32,6 +32,8 @@ done
 
 [[ -s /usr/share/plasma/plasmoids/luisbocanegra.panel.colorizer/metadata.json ]] || fail "Panel Colorizer is missing"
 
+sh -n /usr/share/ublue-os/motd/env.sh || fail "welcome banner script"
+
 desktop-file-validate /usr/share/applications/io.github.aurora_rice.next.desktop
 for icons in Papirus-Dark Papirus-Light; do
   [[ -d /usr/share/icons/${icons} ]] || fail "missing ${icons}"

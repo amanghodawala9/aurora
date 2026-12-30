@@ -3,7 +3,7 @@
 Aurora DX with twelve switchable themes, rebuilt automatically on top of the
 signed `ghcr.io/ublue-os/aurora-dx:stable` image.
 
-![Theme previews](previews.jpg)
+![Screenshots of all themes](previews.jpg)
 
 For how it all works and how to maintain it, see [How aurora-rice works](docs/how-it-works.md).
 
