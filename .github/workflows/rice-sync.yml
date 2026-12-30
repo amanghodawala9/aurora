@@ -1,0 +1,47 @@
+name: Sync With Upstream Aurora
+on:
+  schedule:
+    - cron: "10 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: rice-sync
+
+jobs:
+  sync:
+    name: Merge ublue-os/aurora main
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      # GITHUB_TOKEN may not push commits that touch .github/workflows, which
+      # upstream changes all the time, so this uses a deploy key instead.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          ssh-key: ${{ secrets.RICE_SYNC_KEY }}
+          persist-credentials: true
+
+      - name: Merge
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --no-tags https://github.com/ublue-os/aurora.git main
+          if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            echo "Already up to date" >> "${GITHUB_STEP_SUMMARY}"
+            exit 0
+          fi
+          if ! git merge --no-edit -m "chore: merge upstream aurora" FETCH_HEAD; then
+            {
+              echo "### Merge conflict, needs a manual merge"
+              git diff --name-only --diff-filter=U
+            } | tee -a "${GITHUB_STEP_SUMMARY}"
+            exit 1
+          fi
+          git push origin HEAD:main
+          git log --oneline --no-merges -n 30 HEAD^1..HEAD >> "${GITHUB_STEP_SUMMARY}"

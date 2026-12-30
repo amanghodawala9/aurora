@@ -1,0 +1,25 @@
+# Layers our themes on top of the signed upstream Aurora image.
+ARG BASE_IMAGE="ghcr.io/ublue-os/aurora-dx:stable"
+
+FROM quay.io/fedora/fedora:45 AS themes
+RUN dnf -y --setopt=install_weak_deps=False install python3-numpy python3-pillow
+COPY rice/generate.py rice/palettes.json /src/
+COPY rice/files/usr/share/aurora-rice /src/files/usr/share/aurora-rice
+RUN python3 /src/generate.py /out
+
+FROM ${BASE_IMAGE}
+ARG IMAGE_NAME="aurora-rice"
+ARG IMAGE_VENDOR
+ARG IMAGE_TAG="stable"
+
+COPY --from=themes /out/usr /usr
+COPY rice/files/usr /usr
+COPY rice/cosign.pub /usr/lib/pki/containers/aurora-rice.pub
+
+RUN --mount=type=bind,source=rice,target=/ctx \
+    --mount=type=tmpfs,dst=/var \
+    --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/install.sh && \
+    bash /ctx/test.sh
+
+RUN --network=none bootc container lint

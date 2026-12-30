@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Next Theme
+Comment=Switch to the next desktop theme
+Exec=/usr/bin/rice next
+Icon=preferences-desktop-theme-global
+Categories=Utility;
+Keywords=rice;theme;colors;
+X-KDE-Shortcuts=Meta+Shift+T

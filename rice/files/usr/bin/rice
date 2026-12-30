@@ -1,0 +1,98 @@
+#!/usr/bin/bash
+# Switch between the themes shipped in this image.
+set -euo pipefail
+
+DATA="${RICE_DATA:-/usr/share/aurora-rice}"
+THEMES="${DATA}/themes.tsv" # slug, name, variant, global theme, colour scheme, folder colour, wallpaper
+
+usage() {
+  cat << 'USAGE'
+Usage: rice [COMMAND]
+
+  (none)                 pick a theme from a menu
+  list                   show all themes, * marks the active one
+  set THEME | THEME      switch to a theme, e.g. rice nord
+  next | random          switch to the next or a random theme
+  current                print the active theme
+  layout dock|classic    replace your panels with a preset layout
+USAGE
+}
+
+die() {
+  echo "rice: $*" >&2
+  exit 1
+}
+
+slugs() { cut -f1 "${THEMES}"; }
+
+current() {
+  local active
+  active="$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)"
+  awk -F'\t' -v id="${active}" '$4 == id { print $1 }' "${THEMES}"
+}
+
+list() {
+  local active slug name variant _
+  active="$(current)"
+  while IFS=$'\t' read -r slug name variant _; do
+    printf '%s %-18s %s (%s)\n' "$([[ ${slug} == "${active}" ]] && echo '*' || echo ' ')" "${slug}" "${name}" "${variant}"
+  done < "${THEMES}"
+}
+
+apply() {
+  local row slug name _variant package scheme _folders wallpaper
+  row="$(awk -F'\t' -v slug="$1" '$1 == slug' "${THEMES}")"
+  [[ -n ${row} ]] || die "unknown theme '$1', see: rice list"
+  IFS=$'\t' read -r slug name _variant package scheme _folders wallpaper <<< "${row}"
+
+  # Colours, icons, cursor and window decorations. Panels are left alone.
+  plasma-apply-lookandfeel --apply "${package}"
+  kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile "${scheme}.profile"
+  kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image \
+    --group General --key Image "file://${wallpaper}"
+  # Needs a running desktop, so it goes last
+  plasma-apply-wallpaperimage "${wallpaper}"
+
+  notify-send --app-name=Rice --icon=preferences-desktop-theme-global "Theme: ${name}" 2> /dev/null || true
+  echo "Switched to ${name} (${slug}). New Konsole windows use the matching colours."
+}
+
+next() {
+  local active
+  active="$(current)"
+  slugs | awk -v active="${active}" '
+    NR == 1 { first = $0 }
+    found { print; printed = 1; exit }
+    $0 == active { found = 1 }
+    END { if (!printed) print first }'
+}
+
+random() {
+  local active
+  active="$(current)"
+  slugs | grep -vxF -- "${active:-none}" | shuf -n1
+}
+
+layout() {
+  local script="${DATA}/layouts/${1:-}.js" answer
+  [[ -n ${1:-} && -f ${script} ]] || die "choose a layout: dock or classic"
+  read -r -p "This removes your current panels and their widgets. Continue? [y/N] " answer
+  [[ ${answer} == [yY]* ]] || exit 0
+  qdbus-qt6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(< "${script}")"
+}
+
+case "${1:-menu}" in
+  menu)
+    [[ -t 0 && -t 1 ]] || die "no terminal for the menu, use: rice set THEME"
+    choice="$(slugs | gum choose --header "Pick a theme" --selected "$(current)")" || exit 0
+    apply "${choice}"
+    ;;
+  list) list ;;
+  current) current ;;
+  set) apply "${2:?usage: rice set THEME}" ;;
+  next) apply "$(next)" ;;
+  random) apply "$(random)" ;;
+  layout) layout "${2:-}" ;;
+  -h | --help | help) usage ;;
+  *) apply "$1" ;;
+esac

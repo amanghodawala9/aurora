@@ -1,0 +1,53 @@
+{
+  "default": "tokyo-night",
+  "themes": [
+    {
+      "slug": "tokyo-night", "name": "Tokyo Night", "variant": "dark", "folders": "indigo", "seed": 11, "scene": "aurora",
+      "dim": "#16161e", "bg": "#1a1b26", "surface": "#292e42", "border": "#3b4261", "muted": "#7982a9", "fg": "#c0caf5",
+      "accent": "#7aa2f7", "accent2": "#bb9af7",
+      "red": "#f7768e", "orange": "#ff9e64", "yellow": "#e0af68", "green": "#9ece6a", "cyan": "#7dcfff", "blue": "#7aa2f7", "magenta": "#bb9af7"
+    },
+    {
+      "slug": "catppuccin-mocha", "name": "Catppuccin Mocha", "variant": "dark", "folders": "violet", "seed": 23, "scene": "moon",
+      "dim": "#181825", "bg": "#1e1e2e", "surface": "#313244", "border": "#45475a", "muted": "#9399b2", "fg": "#cdd6f4",
+      "accent": "#cba6f7", "accent2": "#f5c2e7",
+      "red": "#f38ba8", "orange": "#fab387", "yellow": "#f9e2af", "green": "#a6e3a1", "cyan": "#94e2d5", "blue": "#89b4fa", "magenta": "#f5c2e7"
+    },
+    {
+      "slug": "catppuccin-latte", "name": "Catppuccin Latte", "variant": "light", "folders": "violet", "seed": 37, "scene": "moon",
+      "dim": "#e6e9ef", "bg": "#eff1f5", "surface": "#dce0e8", "border": "#bcc0cc", "muted": "#6c6f85", "fg": "#4c4f69",
+      "accent": "#8839ef", "accent2": "#ea76cb",
+      "red": "#d20f39", "orange": "#fe640b", "yellow": "#df8e1d", "green": "#40a02b", "cyan": "#179299", "blue": "#1e66f5", "magenta": "#ea76cb"
+    },
+    {
+      "slug": "gruvbox", "name": "Gruvbox Dark", "variant": "dark", "folders": "paleorange", "seed": 41, "scene": "moon",
+      "dim": "#1d2021", "bg": "#282828", "surface": "#3c3836", "border": "#504945", "muted": "#a89984", "fg": "#ebdbb2",
+      "accent": "#fe8019", "accent2": "#fabd2f",
+      "red": "#fb4934", "orange": "#fe8019", "yellow": "#fabd2f", "green": "#b8bb26", "cyan": "#8ec07c", "blue": "#83a598", "magenta": "#d3869b"
+    },
+    {
+      "slug": "nord", "name": "Nord", "variant": "dark", "folders": "nordic", "seed": 53, "scene": "aurora",
+      "dim": "#292e39", "bg": "#2e3440", "surface": "#3b4252", "border": "#4c566a", "muted": "#9aa5ba", "fg": "#eceff4",
+      "accent": "#88c0d0", "accent2": "#a3be8c",
+      "red": "#bf616a", "orange": "#d08770", "yellow": "#ebcb8b", "green": "#a3be8c", "cyan": "#8fbcbb", "blue": "#81a1c1", "magenta": "#b48ead"
+    },
+    {
+      "slug": "rose-pine", "name": "Rosé Pine", "variant": "dark", "folders": "pink", "seed": 67, "scene": "moon",
+      "dim": "#14121e", "bg": "#191724", "surface": "#26233a", "border": "#403d52", "muted": "#908caa", "fg": "#e0def4",
+      "accent": "#ebbcba", "accent2": "#c4a7e7",
+      "red": "#eb6f92", "orange": "#ea9a97", "yellow": "#f6c177", "green": "#3e8fb0", "cyan": "#9ccfd8", "blue": "#9ccfd8", "magenta": "#c4a7e7"
+    },
+    {
+      "slug": "dracula", "name": "Dracula", "variant": "dark", "folders": "magenta", "seed": 79, "scene": "aurora",
+      "dim": "#21222c", "bg": "#282a36", "surface": "#343746", "border": "#44475a", "muted": "#a2a8c8", "fg": "#f8f8f2",
+      "accent": "#bd93f9", "accent2": "#ff79c6",
+      "red": "#ff5555", "orange": "#ffb86c", "yellow": "#f1fa8c", "green": "#50fa7b", "cyan": "#8be9fd", "blue": "#bd93f9", "magenta": "#ff79c6"
+    },
+    {
+      "slug": "everforest", "name": "Everforest", "variant": "dark", "folders": "green", "seed": 97, "scene": "aurora",
+      "dim": "#232a2e", "bg": "#2d353b", "surface": "#3d484d", "border": "#4f585e", "muted": "#9da9a0", "fg": "#d3c6aa",
+      "accent": "#a7c080", "accent2": "#83c092",
+      "red": "#e67e80", "orange": "#e69875", "yellow": "#dbbc7f", "green": "#a7c080", "cyan": "#83c092", "blue": "#7fbbb3", "magenta": "#d699b6"
+    }
+  ]
+}

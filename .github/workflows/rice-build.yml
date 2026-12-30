@@ -1,0 +1,128 @@
+name: Rice Image
+on:
+  schedule:
+    - cron: "40 5 * * *" # upstream publishes :stable on Tuesdays, unchanged days are skipped
+  push:
+    branches: [main]
+    paths:
+      - "rice/**"
+      - "!rice/**.md"
+      - ".github/workflows/rice-build.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: rice-build
+  cancel-in-progress: false
+
+env:
+  BASE: ghcr.io/ublue-os/aurora-dx
+  BASE_TAG: stable
+  IMAGE_NAME: aurora-rice
+
+jobs:
+  build:
+    name: Build, sign and publish
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: "v3.1.7"
+
+      - name: Log in to GHCR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # cosign and skopeo both read docker's credentials
+          docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin <<< "${GITHUB_TOKEN}"
+          echo "REGISTRY_AUTH_FILE=${HOME}/.docker/config.json" >> "${GITHUB_ENV}"
+
+      - name: Find and verify the upstream image
+        id: base
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          vendor="${GITHUB_REPOSITORY_OWNER,,}"
+          image="ghcr.io/${vendor}/${IMAGE_NAME}"
+          skopeo inspect --retry-times 3 --no-tags "docker://${BASE}:${BASE_TAG}" > base.json
+          digest="$(jq -r .Digest base.json)"
+          version="$(jq -r '.Labels["org.opencontainers.image.version"]' base.json)"
+          cosign verify --key cosign.pub "${BASE}@${digest}" > /dev/null
+
+          inputs="${digest}-$(git rev-parse HEAD:rice)"
+          published="$(skopeo inspect --no-tags "docker://${image}:${BASE_TAG}" 2> /dev/null \
+            | jq -r '.Labels["io.github.aurora-rice.inputs"] // empty' || true)"
+          build=true
+          if [[ "${EVENT}" == schedule && "${published}" == "${inputs}" ]]; then
+            build=false
+            echo "Already up to date with ${version}" >> "${GITHUB_STEP_SUMMARY}"
+          fi
+          {
+            echo "vendor=${vendor}"
+            echo "image=${image}"
+            echo "ref=${BASE}@${digest}"
+            echo "version=${version}"
+            echo "inputs=${inputs}"
+            echo "build=${build}"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Build
+        if: steps.base.outputs.build == 'true'
+        env:
+          VENDOR: ${{ steps.base.outputs.vendor }}
+          REF: ${{ steps.base.outputs.ref }}
+          VERSION: ${{ steps.base.outputs.version }}
+          INPUTS: ${{ steps.base.outputs.inputs }}
+        run: |
+          podman build \
+            --file rice/Containerfile \
+            --retry 5 \
+            --build-arg BASE_IMAGE="${REF}" \
+            --build-arg IMAGE_NAME="${IMAGE_NAME}" \
+            --build-arg IMAGE_VENDOR="${VENDOR}" \
+            --build-arg IMAGE_TAG="${BASE_TAG}" \
+            --label org.opencontainers.image.title="${IMAGE_NAME}" \
+            --label org.opencontainers.image.description="Aurora DX with switchable themes" \
+            --label org.opencontainers.image.source="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label org.opencontainers.image.url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --label org.opencontainers.image.vendor="${VENDOR}" \
+            --label org.opencontainers.image.revision="${GITHUB_SHA}" \
+            --label org.opencontainers.image.version="${VERSION}" \
+            --label io.github.aurora-rice.inputs="${INPUTS}" \
+            --tag "localhost/${IMAGE_NAME}" .
+
+      - name: Test switching themes
+        if: steps.base.outputs.build == 'true'
+        run: |
+          podman run --rm --network=none -v "${PWD}/rice/test-switch.sh:/test-switch.sh:ro" \
+            "localhost/${IMAGE_NAME}" dbus-run-session -- bash /test-switch.sh
+
+      # The :stable tag only moves once the image is signed and the signature checks out
+      - name: Publish and sign
+        if: steps.base.outputs.build == 'true'
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.RICE_COSIGN_KEY }}
+          COSIGN_PASSWORD: ""
+          IMAGE: ${{ steps.base.outputs.image }}
+          VERSION: ${{ steps.base.outputs.version }}
+        run: |
+          set -euo pipefail
+          tag="${VERSION}-${GITHUB_RUN_NUMBER}"
+          podman push --retry 5 --compression-format=zstd --digestfile digest "localhost/${IMAGE_NAME}" "docker://${IMAGE}:${tag}"
+          digest="$(< digest)"
+          # rpm-ostree and bootc still need the old signature format
+          cosign sign -y --new-bundle-format=false --use-signing-config=false \
+            --key env://COSIGN_PRIVATE_KEY "${IMAGE}@${digest}"
+          cosign verify --key rice/cosign.pub "${IMAGE}@${digest}" > /dev/null
+          skopeo copy --retry-times 5 --preserve-digests "docker://${IMAGE}@${digest}" "docker://${IMAGE}:${BASE_TAG}"
+          echo "Published \`${IMAGE}:${BASE_TAG}\` (${tag}, \`${digest}\`)" >> "${GITHUB_STEP_SUMMARY}"
